@@ -16,8 +16,12 @@ export async function GET() {
     await connectDB();
     const entries = await VaultEntry.find().sort({ createdAt: -1 });
     return NextResponse.json(
-      entries.map((e) => ({ _id: e._id, platform: e.platform, password: decrypt(e.password) }))
-    );
+entries.map((e) => ({
+  _id: e._id,
+  platform: e.platform,
+  username: e.username || "",
+  password: decrypt(e.password),
+}))    );
   } catch (e) {
     return fail(e);
   }
@@ -26,11 +30,11 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     await connectDB();
-    const { platform, password } = await req.json();
-    if (!platform || !password)
-      return NextResponse.json({ error: "platform and password required" }, { status: 400 });
-    const entry = await VaultEntry.create({ platform, password: encrypt(password) });
-    return NextResponse.json({ _id: entry._id, platform: entry.platform }, { status: 201 });
+    const { platform, username, password } = await req.json();
+if (!platform || !username || !password)
+  return NextResponse.json({ error: "platform, username and password required" }, { status: 400 });
+const entry = await VaultEntry.create({ platform, username, password: encrypt(password) });
+return NextResponse.json({ _id: entry._id, platform: entry.platform }, { status: 201 });
   } catch (e) {
     return fail(e);
   }
@@ -39,8 +43,8 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   try {
     await connectDB();
-    const { id, platform, password } = await req.json();
-    await VaultEntry.findByIdAndUpdate(id, { platform, password: encrypt(password) });
+   const { id, platform, username, password } = await req.json();
+await VaultEntry.findByIdAndUpdate(id, { platform, username, password: encrypt(password) });
     return NextResponse.json({ ok: true });
   } catch (e) {
     return fail(e);

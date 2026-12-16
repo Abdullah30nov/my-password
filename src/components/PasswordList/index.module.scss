@@ -101,3 +101,10 @@
   svg { font-size: 40px; color: rgba(212, 175, 55, 0.5); }
   p { margin: 0; }
 }
+.username {
+  color: #d4af37;
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -11,8 +11,9 @@ import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import LockOpenIcon from "@mui/icons-material/LockOpen";
 import styles from "./index.module.scss";
+import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 
-export type Entry = { _id: string; platform: string; password: string };
+export type Entry = { _id: string; platform: string; username: string; password: string };
 
 type Props = {
     entries: Entry[];
@@ -28,15 +29,16 @@ export default function PasswordList({ entries, onDelete, notify }: Props) {
     const [query, setQuery] = useState("");
     const [toDelete, setToDelete] = useState<Entry | null>(null);
 
-    const filtered = useMemo(
-        () => entries.filter((e) => e.platform.toLowerCase().includes(query.toLowerCase())),
-        [entries, query]
-    );
-
-    const copy = async (pw: string) => {
+    const filtered = useMemo(() => {
+        const q = query.toLowerCase();
+        return entries.filter(
+            (e) => e.platform.toLowerCase().includes(q) || (e.username || "").toLowerCase().includes(q)
+        );
+    }, [entries, query]);
+    const copy = async (text: string, msg = "Password copy ho gaya") => {
         try {
-            await navigator.clipboard.writeText(pw);
-            notify("Password copy ho gaya");
+            await navigator.clipboard.writeText(text);
+            notify(msg);
         } catch {
             notify("Copy nahi hua", "error");
         }
@@ -44,22 +46,22 @@ export default function PasswordList({ entries, onDelete, notify }: Props) {
 
     return (
         <section className={styles.wrap}>
-           <TextField
-  placeholder="Search platform..."
-  value={query}
-  onChange={(e) => setQuery(e.target.value)}
-  fullWidth
-  className={styles.search}
-  slotProps={{
-    input: {
-      startAdornment: (
-        <InputAdornment position="start">
-          <SearchIcon />
-        </InputAdornment>
-      ),
-    },
-  }}
-/>
+            <TextField
+                placeholder="Search platform..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                fullWidth
+                className={styles.search}
+                slotProps={{
+                    input: {
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon />
+                            </InputAdornment>
+                        ),
+                    },
+                }}
+            />
 
             {!filtered.length ? (
                 <div className={styles.empty}>
@@ -74,12 +76,18 @@ export default function PasswordList({ entries, onDelete, notify }: Props) {
                             </div>
                             <div className={styles.info}>
                                 <strong>{e.platform}</strong>
+                                {e.username && <span className={styles.username}>{e.username}</span>}
                                 <code>{shown === e._id ? e.password : "••••••••••"}</code>
                             </div>
                             <div className={styles.actions}>
                                 <IconButton onClick={() => setShown(shown === e._id ? null : e._id)}>
                                     {shown === e._id ? <VisibilityOffIcon /> : <VisibilityIcon />}
                                 </IconButton>
+                                {e.username && (
+                                    <IconButton title="Copy username" onClick={() => copy(e.username, "Username copy ho gaya")}>
+                                        <PersonOutlinedIcon />
+                                    </IconButton>
+                                )}
                                 <IconButton onClick={() => copy(e.password)}>
                                     <ContentCopyIcon />
                                 </IconButton>

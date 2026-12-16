@@ -8,7 +8,7 @@ export default function Header({ count }: { count: number }) {
         <ShieldOutlinedIcon />
       </div>
       <div className={styles.text}>
-        <h1>My Vault</h1>
+        <h1>Abdullah Vault</h1>
         <p>{count} saved {count === 1 ? "password" : "passwords"}</p>
       </div>
     </header>
